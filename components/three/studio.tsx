@@ -152,7 +152,7 @@ export function Studio({ items }: { items: StudioItem[] }) {
   return (
     <div
       ref={shell}
-      className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1fr)_27rem]"
+      className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:h-[calc(100dvh-5rem)] lg:flex-none lg:grid-cols-[minmax(0,1fr)_27rem] lg:grid-rows-[minmax(0,1fr)]"
     >
       <div
         className="sticky top-16 z-10 h-[46svh] lg:relative lg:top-0 lg:h-full"
