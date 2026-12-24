@@ -215,7 +215,7 @@ async function demo(db: Db) {
       productId: f.productId!,
       name: `Khách mẫu ${i + 1}`,
       rating: 5 - (i % 2),
-      body: 'Đây là lời kể mẫu để xem thử giao diện. Hãy xoá trước khi mở bán.',
+      body: 'Đây là lời kể mẫu để xem thử giao diện. Chạy pnpm db:reset để xoá sạch.',
       photo: null,
     });
   await db.update(t.variants).set({ stock: 4 });

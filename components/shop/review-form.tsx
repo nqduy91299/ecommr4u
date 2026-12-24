@@ -3,7 +3,7 @@ import { Star } from 'lucide-react';
 import { startTransition, useActionState, useState } from 'react';
 import { submitReview } from '@/lib/server/shop-actions';
 import { shrinkImage } from '@/lib/shrink-image';
-import { useFocusError } from '@/lib/use-focus-error';
+import { useFormErrors } from '@/lib/use-focus-error';
 import { Field } from './field';
 
 const WORDS = ['', 'Chưa ưng', 'Tạm được', 'Ổn', 'Thích', 'Thích lắm'];
@@ -13,9 +13,7 @@ export function ReviewForm({ products }: { products: { id: string; name: string 
   const [rating, setRating] = useState(0);
   const [photo, setPhoto] = useState<{ file: File; url: string } | null>(null);
   const [photoError, setPhotoError] = useState('');
-  const err = state && !state.ok ? state : null;
-  const form = useFocusError(err?.field, state);
-  const on = (n: string) => (err?.field === n ? err.error : undefined);
+  const { form, on, rest, onInput } = useFormErrors(state);
 
   if (state?.ok)
     return (
@@ -29,6 +27,7 @@ export function ReviewForm({ products }: { products: { id: string; name: string 
     <form
       ref={form}
       noValidate
+      onInput={onInput}
       className="mt-6 flex flex-col gap-5"
       // Tự gửi thay vì để React xoá trắng form khi máy chủ báo lỗi.
       onSubmit={(e) => {
@@ -159,9 +158,9 @@ export function ReviewForm({ products }: { products: { id: string; name: string 
           </div>
         )}
       </Field>
-      {err && !err.field ? (
+      {rest ? (
         <p role="alert" className="text-do font-semibold">
-          {err.error}
+          {rest}
         </p>
       ) : null}
       <button type="submit" disabled={pending} className="btn">

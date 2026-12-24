@@ -2,6 +2,9 @@
   "name": "ecommr4u",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "predev": "tsx scripts/db.mts prepare",
     "dev": "next dev",

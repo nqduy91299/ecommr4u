@@ -106,7 +106,7 @@ async function LedgerPage({ searchParams }: PageProps<'/quan-ly/thu-chi'>) {
       />
 
       {rows.length ? (
-        <div className="mt-14 grid gap-10 lg:grid-cols-[1.6fr_1fr]">
+        <div className="mt-14 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1.6fr_1fr]">
           <section aria-labelledby="theo-ngay" className="min-w-0">
             <h2 id="theo-ngay" className="mb-3 text-xl font-bold">
               Theo ngày

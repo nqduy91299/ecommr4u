@@ -54,14 +54,14 @@ export default async function Home() {
       />
       {scenes.length ? (
         <Hero scenes={scenes}>
-          <h1 className="display text-[clamp(2.9rem,7.4vw,6.4rem)]">
+          <h1 className="display text-[clamp(2.9rem,min(7vw,9.4svh),6.6rem)]">
             Một cuộn len, móc thành một người bạn
           </h1>
-          <p className="mt-3 max-w-md text-lg md:mt-5 md:text-xl">
+          <p className="mt-3 max-w-md text-lg md:mt-[clamp(0.5rem,2svh,1.25rem)] md:max-w-[min(28rem,41vw)] md:text-xl">
             Thú bông, hoa, túi và nón móc tay. Cuộn trang để thấy sợi tháo ra rồi móc thành món
             khác.
           </p>
-          <div className="mt-4 flex flex-wrap gap-3 md:mt-7">
+          <div className="mt-4 flex flex-wrap gap-3 md:mt-[clamp(1rem,3svh,1.75rem)]">
             <Link href="/cua-hang" className="btn">
               Xem cửa hàng
             </Link>

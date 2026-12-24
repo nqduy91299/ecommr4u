@@ -88,7 +88,7 @@ export function ShadeCard({
             </span>
             <span
               aria-hidden
-              className="num pointer-events-none pb-3 text-center text-sm font-semibold"
+              className="num pointer-events-none pb-3 text-center text-[1.2rem] font-bold"
             >
               {s.code}
             </span>

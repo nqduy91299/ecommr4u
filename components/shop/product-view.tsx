@@ -80,7 +80,7 @@ export function ProductView({ p, children }: { p: FullProduct; children: React.R
               {p.variants.map((x, i) => (
                 <label
                   key={x.id}
-                  className="has-focus-visible:outline-coban relative flex min-h-12 cursor-pointer items-center gap-2.5 rounded-full px-4 shadow-[inset_0_0_0_1.5px_#8d86ad] has-checked:shadow-[inset_0_0_0_3px_var(--color-ink)] has-focus-visible:outline-3 has-focus-visible:outline-offset-3"
+                  className="has-focus-visible:outline-coban relative flex min-h-12 cursor-pointer items-center gap-2.5 rounded-3xl px-4 py-2 leading-snug shadow-[inset_0_0_0_1.5px_#8d86ad] has-checked:shadow-[inset_0_0_0_3px_var(--color-ink)] has-focus-visible:outline-3 has-focus-visible:outline-offset-3"
                 >
                   <input
                     type="radio"
@@ -128,7 +128,10 @@ export function ProductView({ p, children }: { p: FullProduct; children: React.R
               </>
             ) : null}
             {custom ? (
-              <Link href={studio} className={`btn ${v.stock > 0 ? 'btn-line' : 'flex-1'}`}>
+              <Link
+                href={studio}
+                className={`btn ${v.stock > 0 ? 'btn-line max-sm:w-full' : 'flex-1'}`}
+              >
                 Phối màu riêng
               </Link>
             ) : null}

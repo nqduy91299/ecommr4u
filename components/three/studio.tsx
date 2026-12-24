@@ -47,7 +47,9 @@ export function Studio({ items }: { items: StudioItem[] }) {
 
   const setup = ({ stage, engine }: Live) => {
     stage.setBall(engine.yarnBall(2.6, engine.BALL_SLOT));
-    stage.compose(0.94);
+    // Điện thoại: khung thấp, nhích món lên để chân không chạm thanh trượt.
+    if (innerWidth < 1024) stage.compose(0.88, [-0.06, 0.08]);
+    else stage.compose(0.94);
   };
   const { bind, live, failed, wasTap } = useStage({ ball: true }, setup);
   const key = colors.join();
@@ -79,7 +81,9 @@ export function Studio({ items }: { items: StudioItem[] }) {
   useEffect(() => {
     const el = shell.current?.closest<HTMLElement>('[data-shell]');
     el?.style.setProperty('--ground', item.ground);
-    el?.style.setProperty('color', inkOn(item.ground));
+    const on = inkOn(item.ground);
+    el?.style.setProperty('--on', on);
+    el?.style.setProperty('--on-inv', on === '#ffffff' ? '#231a55' : '#ffffff');
   }, [item.ground]);
 
   const say = (s: string) => {
@@ -148,7 +152,7 @@ export function Studio({ items }: { items: StudioItem[] }) {
   return (
     <div
       ref={shell}
-      className="grid flex-1 lg:h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1fr)_27rem]"
+      className="grid flex-1 grid-cols-[minmax(0,1fr)] lg:h-[calc(100dvh-5rem)] lg:grid-cols-[minmax(0,1fr)_27rem]"
     >
       <div
         className="sticky top-16 z-10 h-[46svh] lg:relative lg:top-0 lg:h-full"

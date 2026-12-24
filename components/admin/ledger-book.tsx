@@ -51,7 +51,7 @@ export function LedgerBook({ rows, today }: { rows: Row[]; today: string }) {
   }, [undo]);
 
   return (
-    <div className="mt-8 grid gap-10 lg:grid-cols-[19rem_minmax(0,1fr)]">
+    <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[19rem_minmax(0,1fr)]">
       <EntryForm
         key={editing?.id ?? 'moi'}
         row={editing}

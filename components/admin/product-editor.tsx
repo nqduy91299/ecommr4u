@@ -50,12 +50,21 @@ const BLANK: EditProduct = {
   variants: [{ id: null, name: 'Mặc định', colors: [], image: null, stock: 0 }],
 }; // prettier-ignore
 
+/** Lưu xong trang nạp lại bản mới có mã từng màu; cờ này giữ câu báo "đã lưu" qua lần nạp đó. */
+let justSaved = false;
+
 export function ProductEditor({ p }: { p: EditProduct | null }) {
   const [d, setD] = useState<EditProduct>(p ?? BLANK);
   const [at, setAt] = useState(0);
   const [slot, setSlot] = useState(0);
   const [dirty, setDirty] = useState(false);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string; field?: string } | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string; field?: string } | null>(() =>
+    justSaved ? { ok: true, text: 'Đã lưu, cửa hàng cập nhật rồi.' } : null,
+  );
+  useEffect(() => {
+    const id = setTimeout(() => (justSaved = false), 1500);
+    return () => clearTimeout(id);
+  }, []);
   const [pending, start] = useTransition();
   const [busy, setBusy] = useState('');
   const router = useRouter();
@@ -118,6 +127,7 @@ export function ProductEditor({ p }: { p: EditProduct | null }) {
         return;
       }
       setDirty(false);
+      justSaved = true;
       setMsg({ ok: true, text: 'Đã lưu, cửa hàng cập nhật rồi.' });
       if (!d.id) router.replace(`/quan-ly/san-pham/${r.data}`);
     });

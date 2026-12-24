@@ -60,7 +60,7 @@ async function Dashboard({ searchParams }: PageProps<'/quan-ly'>) {
               key={id}
               href={id === '30' ? '/quan-ly' : `/quan-ly?ky=${id}`}
               aria-current={id === period ? 'true' : undefined}
-              className="aria-[current]:bg-ink rounded-full px-4 py-2 font-medium aria-[current]:text-white"
+              className="aria-[current]:bg-ink rounded-full px-3 py-2 font-medium whitespace-nowrap aria-[current]:text-white sm:px-4"
             >
               {label}
             </Link>
@@ -98,7 +98,7 @@ async function Dashboard({ searchParams }: PageProps<'/quan-ly'>) {
         </p>
       ) : null}
 
-      <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <section aria-labelledby="dong-tien" className="min-w-0">
           <h2 id="dong-tien" className="mb-3 text-xl font-bold">
             Dòng tiền
@@ -165,7 +165,7 @@ async function Dashboard({ searchParams }: PageProps<'/quan-ly'>) {
         </section>
       </div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+      <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[1fr_1.4fr]">
         <section aria-labelledby="chi-khoan">
           <h2 id="chi-khoan" className="mb-4 text-xl font-bold">
             Tiền chi vào đâu

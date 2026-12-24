@@ -51,6 +51,10 @@
   p {
     text-wrap: pretty;
   }
+  /* Mặc định của trình duyệt là min-content, làm tràn trang khi bên trong có dải cuộn ngang. */
+  fieldset {
+    min-width: 0;
+  }
   button,
   a,
   label,

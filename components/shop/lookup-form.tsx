@@ -1,19 +1,22 @@
 'use client';
-import { useActionState } from 'react';
+import { startTransition, useActionState } from 'react';
 import { lookupOrder } from '@/lib/server/shop-actions';
-import { useFocusError } from '@/lib/use-focus-error';
+import { useFormErrors } from '@/lib/use-focus-error';
 import { Field } from './field';
 
 export function LookupForm() {
   const [state, action, pending] = useActionState(lookupOrder, null);
-  const err = state && !state.ok ? state : null;
-  const form = useFocusError(err?.field, state);
-  const on = (n: string) => (err?.field === n ? err.error : undefined);
+  const { form, on, rest, onInput } = useFormErrors(state);
   return (
     <form
       ref={form}
-      action={action}
       noValidate
+      onInput={onInput}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        startTransition(() => action(f));
+      }}
       className="bg-paper text-ink flex h-fit flex-col gap-5 p-6 md:p-10"
     >
       <Field label="Mã đơn" error={on('code')}>
@@ -44,9 +47,9 @@ export function LookupForm() {
           />
         )}
       </Field>
-      {err && !err.field ? (
+      {rest ? (
         <p role="alert" className="text-do font-semibold">
-          {err.error}
+          {rest}
         </p>
       ) : null}
       <button type="submit" disabled={pending} className="btn">

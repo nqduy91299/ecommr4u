@@ -9,8 +9,8 @@ export function Header({ name }: { name: string }) {
   const n = useCartCount();
   const menu = useRef<HTMLDivElement>(null);
   return (
-    // Nền 99% chứ không đặc hẳn: Chrome cắt nhầm đáy canvas WebGL nằm sau một lớp đặc cố định.
-    <header className="fixed inset-x-0 top-0 z-30 bg-[color-mix(in_srgb,var(--ground)_99%,transparent)]">
+    // Nền 99,6% chứ không đặc hẳn: Chrome cắt nhầm đáy canvas WebGL nằm sau một lớp đặc cố định.
+    <header className="fixed inset-x-0 top-0 z-30 bg-[color-mix(in_srgb,var(--ground)_99.6%,transparent)]">
       <div className="wrap flex h-16 items-center gap-2 md:h-20 md:gap-6">
         <Link href="/" className="display mr-auto text-[1.6rem] md:text-[1.9rem]" translate="no">
           {name}
@@ -21,7 +21,7 @@ export function Header({ name }: { name: string }) {
         <button
           type="button"
           onClick={() => dispatchEvent(new Event('mo-gio-hang'))}
-          className="btn btn-sm min-h-11"
+          className="btn btn-sm min-h-11 bg-(--on) text-(--on-inv) hover:bg-(--on)! hover:opacity-85"
         >
           <ShoppingBag aria-hidden size={19} strokeWidth={2.2} />
           Giỏ

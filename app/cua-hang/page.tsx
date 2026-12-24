@@ -74,6 +74,11 @@ async function Grid({ searchParams }: Pick<PageProps<'/cua-hang'>, 'searchParams
     );
     return words.every((w) => hay.includes(w));
   });
+  // Khớp ngay trong tên thì đứng trước khớp ở mô tả hay tên màu.
+  if (words.length) {
+    const inName = (p: (typeof list)[number]) => words.every((w) => fold(p.name).includes(w));
+    list.sort((a, b) => Number(inName(b)) - Number(inName(a)));
+  }
   if (xep === 'gia_tang') list.sort((a, b) => a.price - b.price);
   if (xep === 'gia_giam') list.sort((a, b) => b.price - a.price);
   if (xep === 'moi') list.sort((a, b) => b.createdAt - a.createdAt);
@@ -103,7 +108,7 @@ async function Grid({ searchParams }: Pick<PageProps<'/cua-hang'>, 'searchParams
       </p>
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
         {list.map((p, i) => (
-          <ProductTile key={p.id} p={p} priority={i < 4} />
+          <ProductTile key={p.id} p={p} priority={i < 2} />
         ))}
       </div>
     </>

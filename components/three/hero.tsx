@@ -32,7 +32,7 @@ export function Hero({ scenes, children }: { scenes: Scene[]; children: React.Re
   const cur = scenes[scene];
 
   const setup = ({ stage, engine }: Live) => {
-    for (const s of scenes) stage.load(s.model, engine.modelById(s.model)!.build);
+    stage.load(scenes[0].model, engine.modelById(scenes[0].model)!.build);
     stage.setBall(engine.yarnBall(2.5, engine.BALL_SLOT));
     stage.setFrame(FRAME.r, FRAME.c);
   };
@@ -60,7 +60,7 @@ export function Hero({ scenes, children }: { scenes: Scene[]; children: React.Re
 
     const fit = () => {
       const wide = innerWidth >= 768;
-      stage.compose(wide ? 0.94 : 0.92, wide ? [0.27, 0.02] : [-0.12, -0.2]);
+      stage.compose(wide ? 0.94 : 0.98, wide ? [0.28, 0.06] : [-0.1, -0.3]);
     };
     const apply = () => {
       const box = el.getBoundingClientRect();
@@ -69,6 +69,7 @@ export function Hero({ scenes, children }: { scenes: Scene[]; children: React.Re
       if (k !== at) {
         at = k;
         const s = scenes[k];
+        stage.load(s.model, engine.modelById(s.model)!.build);
         stage.setColors(
           engine.paletteOf(engine.modelById(s.model)!, s.variants[0]?.colors),
           at < 0,
@@ -88,6 +89,17 @@ export function Hero({ scenes, children }: { scenes: Scene[]; children: React.Re
     // Màn mở đầu: khách thấy ngay món này được móc ra từ cuộn len.
     if (calm()) intro = false;
     else stage.play(1, 2600, 0.34).then(() => (intro = false));
+    // Các món sau dựng lúc máy rảnh, từng món một, để màn đầu không phải chờ.
+    const rest = scenes.slice(1);
+    const idle = globalThis.requestIdleCallback ?? ((f: () => void) => setTimeout(f, 200));
+    let gone = false;
+    const warm = () => {
+      const s = gone ? undefined : rest.shift();
+      if (!s) return;
+      stage.load(s.model, engine.modelById(s.model)!.build);
+      idle(warm);
+    };
+    idle(warm);
     let drawn = false;
     stage.watch(() => {
       if (!drawn) setReady((drawn = true));
@@ -95,6 +107,7 @@ export function Hero({ scenes, children }: { scenes: Scene[]; children: React.Re
     addEventListener('scroll', apply, { passive: true });
     addEventListener('resize', fit);
     return () => {
+      gone = true;
       removeEventListener('scroll', apply);
       removeEventListener('resize', fit);
       setReady(false);
@@ -124,8 +137,10 @@ export function Hero({ scenes, children }: { scenes: Scene[]; children: React.Re
           aria-label={`${cur.name} bằng len, dựng 3D. Kéo ngang hoặc bấm phím mũi tên để xoay.`}
           className={`absolute inset-0 size-full cursor-grab touch-pan-y outline-offset-[-8px] transition-opacity duration-500 active:cursor-grabbing ${ready ? 'opacity-100' : 'opacity-0'}`}
         />
-        <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:justify-end md:pt-28 md:pb-12">
-          <div className="*:pointer-events-auto md:mb-16 md:max-w-[36rem]">{children}</div>
+        <div className="wrap pointer-events-none relative flex h-full flex-col justify-between pt-20 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:justify-end md:pt-20 md:pb-[clamp(1rem,4svh,3rem)]">
+          <div className="*:pointer-events-auto md:mb-[clamp(1.25rem,6svh,4rem)] md:max-w-[min(46vw,36rem)]">
+            {children}
+          </div>
           <div className="pointer-events-auto flex items-end justify-between gap-4">
             <div aria-live="polite">
               <Link href={`/cua-hang/${cur.slug}`} className="group block w-fit">

@@ -1,10 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { startTransition, useActionState, useEffect, useRef, useState, useTransition } from 'react';
 import { useCart } from '@/lib/cart';
 import { PROVINCES, money } from '@/lib/domain';
 import { type Quote, placeOrder, quoteCart } from '@/lib/server/shop-actions';
-import { useFocusError } from '@/lib/use-focus-error';
+import { useFormErrors } from '@/lib/use-focus-error';
 import { CartRow } from './cart-drawer';
 import { Field } from './field';
 
@@ -19,8 +19,7 @@ export function CheckoutForm({ bank, home }: { bank: boolean; home: string }) {
   const lines = JSON.stringify(
     cart.map(({ productId, variantId, custom, qty }) => ({ productId, variantId, custom, qty })),
   );
-  const err = state && !state.ok ? state : null;
-  const form = useFocusError(err?.field, state);
+  const { form, on, rest, onInput } = useFormErrors(state, ['cart']);
 
   // Hỏi lại giá, tồn kho và phí giao mỗi khi giỏ hoặc tỉnh thành đổi.
   useEffect(() => {
@@ -50,16 +49,19 @@ export function CheckoutForm({ bank, home }: { bank: boolean; home: string }) {
   const fresh = quote?.lines.length === cart.length ? quote : null;
   const blocked = fresh?.lines.some((l) => l.problem) ?? false;
   const total = fresh ? fresh.subtotal + (fresh.shipping ?? 0) : null;
-  const on = (name: string) => (err?.field === name ? err.error : undefined);
 
   return (
     <form
       ref={form}
-      action={(f) => {
+      onInput={onInput}
+      // Tự gửi thay vì dùng action: React xoá trắng form sau mỗi action, khách sẽ mất hết chữ đã gõ.
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
         // Một mã cho cả lần đặt này: mạng chập chờn gửi lại cũng không thành hai đơn.
         requestId.current ||= crypto.randomUUID();
         f.set('requestId', requestId.current);
-        action(f);
+        startTransition(() => action(f));
       }}
       className="wrap grid gap-x-16 gap-y-10 py-10 md:py-14 lg:grid-cols-[1fr_26rem]"
       noValidate
@@ -181,9 +183,9 @@ export function CheckoutForm({ bank, home }: { bank: boolean; home: string }) {
             </dd>
           </div>
         </dl>
-        {(err && !err.field) || err?.field === 'cart' || quoteError ? (
+        {rest || quoteError ? (
           <p role="alert" className="text-do mt-4 rounded-[10px] bg-[#fdecee] p-4 font-semibold">
-            {err?.error ?? quoteError}
+            {rest ?? quoteError}
           </p>
         ) : null}
         <button type="submit" disabled={pending || blocked} className="btn mt-5 w-full text-lg">

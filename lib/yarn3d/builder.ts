@@ -114,6 +114,8 @@ export class Builder {
     }
     for (let i = 0; i < nR; i++) {
       const n = Math.max(5, Math.round((TAU * Math.max(0.05, r((i + 0.5) / nR))) / w));
+      let mid: V3 = [0, 0, 0];
+      for (let q = 0; q < 4; q++) mid = add(mid, mul(P((i + 0.5) / nR, (q * TAU) / 4), 0.25));
       for (let j = 0; j < n; j++) {
         const t = clamp((i + (j + 0.5) / n) / nR, 0.002, 0.998);
         const th = th0 + ((j + 0.5) / n) * TAU;
@@ -127,10 +129,7 @@ export class Builder {
         const y0 = norm(dS);
         let z = norm(cross(x, y0));
         // Hướng ra ngoài: so với tâm vòng.
-        let c: V3 = [0, 0, 0];
-        for (let q = 0; q < 4; q++) c = add(c, P(t, th + (q * TAU) / 4));
-        c = mul(c, 0.25);
-        const out = o.face ?? sub(p, c);
+        const out = o.face ?? sub(p, mid);
         if (dot(z, out) < 0 && len(out) > 1e-3) {
           x = mul(x, -1);
           z = mul(z, -1);

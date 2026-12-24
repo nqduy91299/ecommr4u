@@ -23,7 +23,14 @@ export async function Shell({
   return (
     <div
       data-shell=""
-      style={{ '--ground': ground, color: inkOn(ground) } as React.CSSProperties}
+      style={
+        {
+          '--ground': ground,
+          '--on': inkOn(ground),
+          '--on-inv': inkOn(ground) === '#ffffff' ? '#231a55' : '#ffffff',
+          color: 'var(--on)',
+        } as React.CSSProperties
+      }
       className="flex min-h-dvh flex-col"
     >
       <a
