@@ -1,65 +1,103 @@
-import Image from 'next/image';
+import Link from 'next/link';
+import { HowItWorks } from '@/components/shop/how-it-works';
+import { ProductTile } from '@/components/shop/product-tile';
+import { ReviewWall } from '@/components/shop/review-wall';
+import { Shell } from '@/components/shop/shell';
+import { Hero, type Scene } from '@/components/three/hero';
+import { ShadeCard } from '@/components/three/shade-card';
+import { getCatalog, getReviews, getSettings } from '@/lib/server/catalog';
+import { SITE_URL } from '@/lib/site';
 
-export default function Home() {
+/** Ba món mở màn, chọn cho khác loại nhau và vừa cùng một khung hình. */
+const OPENING = ['gau', 'xuong-rong', 'ech'];
+
+export default async function Home() {
+  const [all, reviews, shop] = await Promise.all([getCatalog(), getReviews(), getSettings()]);
+  const scenes = OPENING.flatMap((m) => {
+    const p = all.find((x) => x.model === m);
+    return p
+      ? [
+          {
+            slug: p.slug,
+            name: p.name,
+            price: p.price,
+            ground: p.ground,
+            variants: p.variants,
+            model: m,
+          } satisfies Scene,
+        ]
+      : [];
+  });
+  // Ô lớn dành cho món chưa xuất hiện ở phần mở đầu.
+  const lead =
+    all.find((p) => !OPENING.includes(p.model ?? '') && p.category !== all[0].category) ?? all[0];
+  const shelf = lead ? [lead, ...all.filter((p) => p !== lead)].slice(0, 9) : [];
+  const custom =
+    all.find((p) => p.model === 'tho' && p.allowCustom) ??
+    all.find((p) => p.model && p.allowCustom);
+
   return (
-    <div className="flex flex-1 flex-col items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex w-full max-w-3xl flex-1 flex-col items-center justify-between bg-white px-16 py-32 sm:items-start dark:bg-black">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl leading-10 font-semibold tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
+    <Shell flush={scenes.length > 0} ground={scenes[0]?.ground ?? '#FFC2D4'}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Store',
+            name: shop.name,
+            description: shop.tagline,
+            url: SITE_URL,
+            ...(shop.phone && { telephone: shop.phone }),
+            ...(shop.address && { address: shop.address }),
+          }).replace(/</g, '\\u003c'),
+        }}
+      />
+      {scenes.length ? (
+        <Hero scenes={scenes}>
+          <h1 className="display text-[clamp(2.9rem,7.4vw,6.4rem)]">
+            Một cuộn len, móc thành một người bạn
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{' '}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{' '}
-            or the{' '}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{' '}
-            center.
+          <p className="mt-3 max-w-md text-lg md:mt-5 md:text-xl">
+            Thú bông, hoa, túi và nón móc tay. Cuộn trang để thấy sợi tháo ra rồi móc thành món
+            khác.
           </p>
+          <div className="mt-4 flex flex-wrap gap-3 md:mt-7">
+            <Link href="/cua-hang" className="btn">
+              Xem cửa hàng
+            </Link>
+            <Link href="/phoi-mau" className="btn btn-line">
+              Tự phối màu
+            </Link>
+          </div>
+        </Hero>
+      ) : null}
+
+      <section aria-labelledby="dang-co" className="bg-paper text-ink pt-20 md:pt-28">
+        <div className="wrap mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 md:mb-12">
+          <h2 id="dang-co" className="display text-4xl md:text-6xl">
+            Đang có ở tiệm
+          </h2>
+          <Link href="/cua-hang" className="py-2 text-lg font-semibold underline">
+            Xem cả {all.length} món
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="bg-foreground text-background flex h-12 w-full items-center justify-center gap-2 rounded-full px-5 transition-colors hover:bg-[#383838] md:w-[158px] dark:hover:bg-[#ccc]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] md:w-[158px] dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="grid grid-cols-2 md:grid-cols-4">
+          {shelf.map((p, i) => (
+            <ProductTile key={p.id} p={p} big={i === 0} />
+          ))}
         </div>
-      </main>
-    </div>
+      </section>
+
+      {custom?.model ? (
+        <ShadeCard
+          model={custom.model}
+          name={custom.name}
+          colors={custom.variants[0].colors}
+          fee={custom.customFee}
+        />
+      ) : null}
+      <HowItWorks shop={shop} />
+      <ReviewWall reviews={reviews.slice(0, 5)} />
+    </Shell>
   );
 }
